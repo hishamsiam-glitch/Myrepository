@@ -1,104 +1,178 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AppGuard</string>
-    <string name="title_settings">Administrator settings</string>
-    <string name="title_always_allowed">Always-allowed apps</string>
     <string name="accessibility_label">AppGuard protection</string>
-    <string name="accessibility_description">AppGuard uses this service to see which app or website is on screen so it can block anything that has not been approved. It does not read passwords or send your screen content anywhere.</string>
-    <string name="device_admin_description">Prevents AppGuard from being uninstalled without the administrator PIN.</string>
-    <string name="device_admin_disable_warning">Disabling this will let anyone remove AppGuard. Enter the administrator PIN inside AppGuard to turn protection off instead.</string>
+    <string name="accessibility_description">AppGuard uses this service to see which app or website is on screen so it can apply the rules your parent set. It does not read passwords or send screen content anywhere.</string>
+    <string name="device_admin_description">Prevents AppGuard from being uninstalled without a parent.</string>
+    <string name="device_admin_disable_warning">Disabling this lets anyone remove AppGuard. Use the Parent menu inside AppGuard (PIN) instead.</string>
 
-    <!-- Main -->
-    <string name="status_protected">Protection is active</string>
-    <string name="status_unprotected">Protection is NOT active</string>
-    <string name="setup_title">Setup checklist</string>
-    <string name="setup_pin">Create the administrator PIN</string>
-    <string name="setup_accessibility">Turn on the AppGuard accessibility service</string>
-    <string name="setup_accessibility_hint">On Android 13+ open App info → ⋮ → “Allow restricted settings” first if the switch is greyed out.</string>
-    <string name="setup_admin">Activate device administrator (blocks uninstall)</string>
-    <string name="setup_mail">Connect the device mailbox used to send/receive approvals</string>
-    <string name="setup_notifications">Allow notifications</string>
-    <string name="setup_battery">Disable battery optimisation for AppGuard</string>
-    <string name="setup_overlay">Allow “Display over other apps”</string>
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
     <string name="btn_open">Open</string>
     <string name="btn_done">Done</string>
-    <string name="approvals_title">Active approvals</string>
-    <string name="approvals_empty">Nothing is approved right now. Everything except always-allowed apps is blocked.</string>
-    <string name="pending_title">Pending requests</string>
-    <string name="pending_empty">No requests are waiting for a reply.</string>
-    <string name="btn_check_mail">Check mailbox now</string>
-    <string name="btn_admin">Administrator</string>
-    <string name="btn_unlock_settings">Unlock Android Settings (10 min)</string>
-    <string name="mail_last_check">Last mailbox check: %1$s</string>
+    <string name="btn_sync">Sync now</string>
+    <string name="last_sync">Last sync: %1$s</string>
     <string name="mail_never">never</string>
-    <string name="approver_line">Approvals are accepted only from %1$s</string>
-
-    <!-- Blocked -->
-    <string name="blocked_title">Blocked by AppGuard</string>
-    <string name="blocked_app_msg">This app is not approved right now.</string>
-    <string name="blocked_web_msg">This website is not approved right now.</string>
-    <string name="blocked_expired_msg">The approved time for this has run out. Ask for a new approval to continue.</string>
-    <string name="btn_request">Request approval</string>
-    <string name="btn_requested">Request sent – waiting for reply</string>
-    <string name="btn_check_now">Check for approval now</string>
-    <string name="btn_go_home">Go to home screen</string>
-    <string name="btn_go_back">Go back</string>
-    <string name="btn_admin_unlock">Administrator unlock</string>
-    <string name="request_code_label">Request code</string>
-    <string name="request_sent_to">Sent to %1$s. Approval arrives by email; this screen closes automatically when it is granted.</string>
-    <string name="request_failed">Could not send the request: %1$s</string>
-    <string name="request_no_mail">The device mailbox is not set up. Ask the administrator to approve on this device, or configure email in Administrator settings.</string>
-    <string name="approval_expires">Approved until %1$s</string>
+    <string name="until">until %1$s</string>
+    <string name="search">Search</string>
+    <string name="reset">Reset</string>
+    <string name="s_saved">Saved</string>
+    <string name="s_save">Save</string>
 
     <!-- PIN -->
-    <string name="pin_title">Administrator PIN</string>
-    <string name="pin_create_title">Create administrator PIN</string>
+    <string name="pin_title">Parent PIN</string>
+    <string name="pin_create_title">Choose the parent PIN</string>
     <string name="pin_hint">4–8 digits</string>
     <string name="pin_confirm_hint">Repeat PIN</string>
     <string name="pin_wrong">Wrong PIN</string>
     <string name="pin_mismatch">PINs do not match</string>
     <string name="pin_too_short">Use at least 4 digits</string>
-    <string name="ok">OK</string>
-    <string name="cancel">Cancel</string>
 
-    <!-- Settings -->
-    <string name="s_general">General</string>
-    <string name="s_protection">Protection enabled</string>
-    <string name="s_default_minutes">Default approval duration (minutes)</string>
-    <string name="s_approver">Approver email (only this address can approve)</string>
-    <string name="s_browsers_allowed">Let browsers open (websites inside them are still filtered)</string>
-    <string name="s_always_allowed">Choose always-allowed apps…</string>
-    <string name="s_mail">Device mailbox (IMAP / SMTP)</string>
-    <string name="s_mail_help">AppGuard sends requests from this mailbox and reads replies from it. For Gmail create an App Password (Google Account → Security → 2-Step Verification → App passwords) and enable IMAP.</string>
+    <!-- Mailbox -->
+    <string name="s_this_tablet">This tablet</string>
+    <string name="s_child_name">Child\'s name (shown on the parent phone)</string>
+    <string name="device_id_line">Device id: %1$s</string>
+    <string name="s_mail">Family mailbox</string>
+    <string name="s_mail_help">AppGuard relays rules and reports through one email account shared by the parent phone and every tablet. Create a dedicated Gmail account for this, enable 2-Step Verification, create an App Password, and enter the same details on every device.</string>
     <string name="s_preset">Provider preset</string>
-    <string name="s_mail_user">Email address / username</string>
-    <string name="s_mail_pass">Password / app password</string>
+    <string name="s_mail_user">Email address</string>
+    <string name="s_mail_pass">App password</string>
     <string name="s_imap_host">IMAP host</string>
     <string name="s_imap_port">IMAP port</string>
     <string name="s_smtp_host">SMTP host</string>
     <string name="s_smtp_port">SMTP port</string>
     <string name="s_smtp_ssl">SMTP uses SSL (off = STARTTLS)</string>
-    <string name="s_poll">Mailbox check interval (minutes)</string>
-    <string name="s_strict_auth">Verify sender authenticity (DKIM/SPF headers)</string>
     <string name="s_test_mail">Test mailbox connection</string>
-    <string name="s_manual">Manual control</string>
-    <string name="s_manual_target">Package name, app name or website</string>
-    <string name="s_manual_minutes">Minutes</string>
-    <string name="s_grant">Approve</string>
-    <string name="s_revoke_all">Revoke all approvals</string>
-    <string name="s_security">Security</string>
-    <string name="s_change_pin">Change administrator PIN</string>
-    <string name="s_harden">Apply device-owner hardening</string>
-    <string name="s_harden_help">Only available when AppGuard was made device owner with:\nadb shell dpm set-device-owner com.hishamsiam.appguard/.GuardDeviceAdminReceiver</string>
-    <string name="s_save">Save settings</string>
-    <string name="s_saved">Settings saved</string>
+    <string name="s_browsers_allowed">Let browsers open (websites inside are still filtered)</string>
+
+    <!-- Child home -->
+    <string name="status_protected">Protection is active</string>
+    <string name="status_unprotected">Protection is NOT active</string>
+    <string name="status_paused">Protection paused by parent</string>
+    <string name="status_waiting_rules">Waiting for rules from the parent phone</string>
+    <string name="device_line">%1$s · id %2$s</string>
+    <string name="setup_title">Setup checklist</string>
+    <string name="setup_mail">Connect the family mailbox</string>
+    <string name="setup_accessibility">Turn on the AppGuard accessibility service</string>
+    <string name="setup_accessibility_hint">On Android 13+ open App info → ⋮ → “Allow restricted settings” first if the switch is greyed out.</string>
+    <string name="setup_admin">Activate device administrator (blocks uninstall)</string>
+    <string name="setup_rules">Receive rules from the parent phone</string>
+    <string name="setup_rules_hint">Open this tablet on the parent phone, set its rules and tap “Save &amp; send”.</string>
+    <string name="setup_notifications">Allow notifications</string>
+    <string name="setup_battery">Disable battery optimisation for AppGuard</string>
+    <string name="setup_overlay">Allow “Display over other apps”</string>
+    <string name="rules_title">Today\'s rules</string>
+    <string name="rules_none">No rules yet. Everything is allowed until the parent phone sends rules.</string>
+    <string name="rules_screen_time">Screen time: %1$s</string>
+    <string name="rules_daily">Daily limit: %1$d of %2$d minutes used</string>
+    <string name="rules_used">Used today: %1$d minutes</string>
+    <string name="rules_mode_allow">Allowed apps (%1$d), blocked (%2$d):</string>
+    <string name="rules_mode_block">Everything allowed except %2$d blocked app(s); %1$d with limits:</string>
+    <string name="rules_grants">Temporary unlocks:</string>
+    <string name="btn_parent">Parent</string>
+    <string name="menu_mailbox">Mailbox</string>
+    <string name="btn_unlock_settings">Unlock Android Settings (10 min)</string>
+    <string name="menu_protection_off">Pause protection</string>
+    <string name="menu_protection_on">Resume protection</string>
+    <string name="menu_clear_local_grants">Cancel temporary unlocks</string>
     <string name="s_disable_admin">Deactivate device administrator</string>
-    <string name="s_email_commands">Email commands the approver can send</string>
-    <string name="s_email_commands_body">Reply to a request with:\n• APPROVE – allow for the default duration\n• APPROVE 45 – allow for 45 minutes\n• DENY – reject the request\n\nOr send a new email (subject or first line):\n• APPROVE youtube.com 60\n• APPROVE com.instagram.android 30\n• APPROVE Instagram\n• REVOKE youtube.com\n• LOCK – revoke every approval</string>
+
+    <!-- Blocked -->
+    <string name="blocked_title">Blocked by AppGuard</string>
+    <string name="blocked_app_msg">This is not allowed right now.</string>
+    <string name="btn_request">Ask parent</string>
+    <string name="btn_requested">Asked – waiting for parent</string>
+    <string name="btn_check_now">Check for answer</string>
+    <string name="btn_go_home">Go to home screen</string>
+    <string name="btn_go_back">Go back</string>
+    <string name="btn_admin_unlock">Parent unlock</string>
+    <string name="request_sending">Sending to the parent phone…</string>
+    <string name="request_sent_at">Request sent at %1$s. The parent phone will answer; this screen closes by itself when it is allowed.</string>
+    <string name="request_failed">Could not send the request: %1$s</string>
+    <string name="request_no_mail">The family mailbox is not set up on this tablet.</string>
+    <string name="unlock_for">Unlock %1$s for…</string>
+    <string name="unlocked_until">Unlocked until %1$s</string>
+
+    <!-- Parent home -->
+    <string name="parent_no_mailbox">Set up the family mailbox first</string>
+    <string name="parent_no_pin">Choose a parent PIN</string>
+    <string name="parent_ready">Rules version %1$d</string>
+    <string name="unsent_changes">changes not sent yet</string>
+    <string name="btn_pin">PIN</string>
+    <string name="requests_title">Requests from the kids</string>
+    <string name="request_title">%1$s asks for %2$s</string>
+    <string name="allow_30">30 min</string>
+    <string name="allow_60">1 hour</string>
+    <string name="allow_always">Always</string>
+    <string name="deny">Deny</string>
+    <string name="devices_title">Tablets</string>
+    <string name="devices_hint">A tablet appears here after AppGuard on it has connected to the mailbox. Tap one to set its rules.</string>
+    <string name="devices_empty">No tablet has reported yet. Install AppGuard (child) on each tablet, enter the same mailbox, then tap Sync now here.</string>
+    <string name="dev_last_seen">Last seen %1$s</string>
+    <string name="dev_foreground">Using: %1$s</string>
+    <string name="dev_usage">%1$d min screen time today</string>
+    <string name="dev_no_a11y">⚠ Accessibility service is OFF on this tablet</string>
+    <string name="dev_old_rules">Has rules v%1$d, latest is v%2$d</string>
+    <string name="dev_never_seen">Not seen yet</string>
+    <string name="dev_no_rules">No rules yet – tap to set up</string>
+    <string name="dev_rules_summary">%1$d allowed app(s) · screen time %2$s</string>
+
+    <!-- Device rules -->
+    <string name="dev_name">Name</string>
+    <string name="dev_mode">App mode</string>
+    <string name="mode_allowlist">Only allowed apps can be used (recommended)</string>
+    <string name="mode_blocklist">Everything can be used except blocked apps</string>
+    <string name="dev_block_settings">Lock Android Settings (parent unlocks with PIN)</string>
+    <string name="screen_time">Screen time</string>
+    <string name="screen_time_hint">Outside these windows the tablet only shows always-allowed apps. Leave empty for any time.</string>
+    <string name="edit_windows">Edit time windows</string>
+    <string name="screen_daily">Daily screen-time limit (minutes)</string>
+    <string name="no_limit">No limit</string>
+    <string name="apps_and_sites">Apps and websites</string>
+    <string name="apps_button">Apps: %1$d allowed · %2$d blocked</string>
+    <string name="sites_button">Websites: %1$d allowed · %2$d blocked</string>
+    <string name="sites_mode">Website mode</string>
+    <string name="sites_allowlist">Only listed websites open</string>
+    <string name="sites_blocklist">All websites open except blocked ones</string>
+    <string name="grants_title">Temporary unlocks</string>
+    <string name="grants_hint">One-off exceptions, e.g. YouTube for one more hour today.</string>
+    <string name="grants_empty">None active</string>
+    <string name="add_grant">Add unlock…</string>
+    <string name="grant_website">A website…</string>
+    <string name="grant_duration">For how long?</string>
+    <string name="usage_title">Used today (as last reported)</string>
+    <string name="usage_none">No usage reported yet.</string>
+    <string name="save_send">Save &amp; send to tablets</string>
+    <string name="copy_from">Copy rules from another tablet…</string>
+    <string name="copy_none">No other tablet to copy from</string>
+    <string name="remove_device">Remove this tablet</string>
+    <string name="remove_device_msg">Its rules are deleted and the tablet becomes unrestricted until new rules are sent.</string>
+
+    <!-- Rule lists -->
+    <string name="title_apps">Apps</string>
+    <string name="title_sites">Websites</string>
+    <string name="apps_hint">Apps installed on the tablet, as it last reported. Tap an app to allow it, set time windows or a daily limit.</string>
+    <string name="sites_hint">Websites and their subdomains (youtube.com also covers m.youtube.com). Tap to edit, or add a new one.</string>
+    <string name="add_site">Add website</string>
+    <string name="bad_site">That does not look like a website address</string>
+    <string name="rule_not_allowed">Not allowed (not on the list)</string>
+    <string name="rule_allowed_default">Allowed (no rule)</string>
+    <string name="rule_allowed">Allowed</string>
+    <string name="rule_always">Always allowed (ignores screen-time limits)</string>
+    <string name="rule_windows">Allowed time windows</string>
+    <string name="windows_any_time">Any time</string>
+    <string name="add_window">Add time window</string>
+    <string name="rule_daily_minutes">Daily limit (minutes)</string>
+    <string name="window_title">Time window</string>
+    <string name="weekdays">Mon–Fri</string>
+    <string name="weekend">Sat–Sun</string>
+    <string name="every_day">Every day</string>
+    <string name="from">From</string>
+    <string name="to">to</string>
+    <string name="window_hint">An end time before the start time runs past midnight (e.g. 20:00–07:00).</string>
+    <string name="screen_time_windows">Screen-time windows</string>
 
     <!-- Notifications -->
-    <string name="channel_name">AppGuard approvals</string>
-    <string name="notif_approved">%1$s approved until %2$s</string>
-    <string name="notif_denied">Request for %1$s was denied</string>
-    <string name="notif_revoked">%1$s is blocked again</string>
+    <string name="channel_name">AppGuard</string>
 </resources>

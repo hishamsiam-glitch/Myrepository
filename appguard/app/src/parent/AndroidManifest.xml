@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Parent flavor: no accessibility service, so Google Play Protect does not block the install on the parent's phone. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <service android:name=".GuardAccessibilityService" tools:node="remove" />
+    </application>
+</manifest>

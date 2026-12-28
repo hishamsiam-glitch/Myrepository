@@ -6,7 +6,6 @@ import android.content.Intent
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        MailPollJob.schedule(context)
-        Store.get(context).pruneExpired()
+        SyncJob.schedule(context)
     }
 }

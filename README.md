@@ -4,7 +4,7 @@ Two Android apps live here:
 
 | Directory   | App                                                                                      |
 |-------------|------------------------------------------------------------------------------------------|
-| `appguard/` | **AppGuard** – whitelist-only app & website control with time-limited, email-approved access. See [`appguard/README.md`](appguard/README.md). Release APK: `appguard/release/`. |
+| `appguard/` | **AppGuard** – parental control for the kids' tablets, managed from the parent's phone: allowed/blocked apps, time windows, daily limits, website filtering, one-tap approvals. Two APKs (parent + child) in `appguard/release/`. See [`appguard/README.md`](appguard/README.md). |
 | `app/`      | **Scientific Calculator** – Flutter calculator (below).                                  |
 
 ---

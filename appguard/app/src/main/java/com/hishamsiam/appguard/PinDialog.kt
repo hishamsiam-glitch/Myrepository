@@ -10,10 +10,10 @@ import android.widget.TextView
 /** PIN prompts built on the framework AlertDialog. */
 object PinDialog {
 
-    /** Asks for the existing PIN; [onOk] runs only when it is correct. */
+    /** Asks for the parent PIN; [onOk] runs only when it is correct. */
     fun verify(activity: Activity, onOk: () -> Unit) {
         val store = Store.get(activity)
-        if (!store.hasPin) { create(activity, onOk); return }
+        if (!store.hasPin) { onOk(); return }
         val view = LayoutInflater.from(activity).inflate(R.layout.dialog_pin, null)
         val pin = view.findViewById<EditText>(R.id.pin1)
         val err = view.findViewById<TextView>(R.id.pinError)
@@ -32,9 +32,8 @@ object PinDialog {
         dlg.show()
     }
 
-    /** Creates (or replaces) the PIN. */
-    fun create(activity: Activity, onDone: () -> Unit) {
-        val store = Store.get(activity)
+    /** Parent only: chooses a new PIN for the family config. */
+    fun create(activity: Activity, onDone: (String) -> Unit) {
         val view = LayoutInflater.from(activity).inflate(R.layout.dialog_pin, null)
         val pin1 = view.findViewById<EditText>(R.id.pin1)
         val pin2 = view.findViewById<EditText>(R.id.pin2)
@@ -52,7 +51,7 @@ object PinDialog {
                 when {
                     a.length < 4 -> { err.visibility = View.VISIBLE; err.setText(R.string.pin_too_short) }
                     a != b -> { err.visibility = View.VISIBLE; err.setText(R.string.pin_mismatch) }
-                    else -> { store.setPin(a); dlg.dismiss(); onDone() }
+                    else -> { dlg.dismiss(); onDone(a) }
                 }
             }
         }

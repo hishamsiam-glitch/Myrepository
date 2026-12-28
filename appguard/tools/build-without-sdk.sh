@@ -14,6 +14,9 @@
 # Gradle build (./gradlew assembleRelease) produces an equivalent APK.
 set -euo pipefail
 
+# Usage: build-without-sdk.sh [child|parent]   (default: child)
+FLAVOR="${1:-child}"
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TOOLS="${ABT_HOME:-/opt/abt}"
 AAPT2="${AAPT2:-/usr/lib/android-sdk/build-tools/debian/aapt2}"
@@ -31,8 +34,8 @@ APKSIGNER="${APKSIGNER:-apksigner}"
 KOTLIN_STDLIB="${KOTLIN_STDLIB:-$(dirname "$KOTLINC")/../lib/kotlin-stdlib.jar}"
 
 MIN_SDK=26; TARGET_SDK=35
-VERSION_CODE="${VERSION_CODE:-1}"; VERSION_NAME="${VERSION_NAME:-1.0.0}"
-OUT="${OUT_DIR:-$ROOT/build/nosdk}"
+VERSION_CODE="${VERSION_CODE:-2}"; VERSION_NAME="${VERSION_NAME:-2.0.0}"
+OUT="${OUT_DIR:-$ROOT/build/nosdk-$FLAVOR}"
 APP="$ROOT/app/src/main"
 KS_PROPS="$ROOT/keystore/keystore.properties"
 prop() { grep -E "^$1=" "$KS_PROPS" | cut -d= -f2-; }
@@ -51,6 +54,15 @@ echo "== aapt2 link"
 # AGP 8 forbids the package attribute in the source manifest (it uses the Gradle
 # namespace instead), while aapt2 on its own needs it - so inject it here.
 sed 's|<manifest |<manifest package="com.hishamsiam.appguard" |' "$APP/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
+if [ "$FLAVOR" = "parent" ]; then
+  # Same as app/src/parent/AndroidManifest.xml does through the manifest merger: drop the accessibility service.
+  python3 - "$OUT/AndroidManifest.xml" <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p).read()
+s = re.sub(r'\s*<service\s+android:name="\.GuardAccessibilityService".*?</service>', '', s, flags=re.S)
+open(p, 'w').write(s)
+PY
+fi
 "$AAPT2" link -o "$OUT/apk/base.apk" \
   -I "$RES_JAR" \
   --manifest "$OUT/AndroidManifest.xml" \
@@ -93,7 +105,7 @@ mkdir -p "$OUT/res-java" && ( cd "$OUT/res-java" \
 "$ZIPALIGN" -p -f 4 "$OUT/apk/unaligned.apk" "$OUT/apk/aligned.apk"
 
 echo "== sign"
-FINAL="$OUT/AppGuard-$VERSION_NAME.apk"
+FINAL="$OUT/AppGuard-$FLAVOR-$VERSION_NAME.apk"
 "$APKSIGNER" sign --ks "$KS_FILE" --ks-key-alias "$(prop keyAlias)" \
   --ks-pass "pass:$(prop storePassword)" --key-pass "pass:$(prop keyPassword)" \
   --min-sdk-version "$MIN_SDK" --out "$FINAL" "$OUT/apk/aligned.apk"

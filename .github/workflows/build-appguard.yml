@@ -28,19 +28,20 @@ jobs:
 
       # Signed with the committed release key (appguard/keystore), so this APK
       # installs over any other AppGuard build from this repository.
-      - run: ./gradlew --no-daemon assembleRelease
+      - run: ./gradlew --no-daemon assembleChildRelease assembleParentRelease
 
-      - name: Rename APK
+      - name: Rename APKs
         run: |
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
-          cp app/build/outputs/apk/release/app-release.apk "AppGuard-$VERSION.apk"
-          echo "APK=appguard/AppGuard-$VERSION.apk" >> "$GITHUB_ENV"
-          echo "APK_NAME=AppGuard-$VERSION.apk" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/child/release/app-child-release.apk "AppGuard-child-$VERSION.apk"
+          cp app/build/outputs/apk/parent/release/app-parent-release.apk "AppGuard-parent-$VERSION.apk"
+          echo "CHILD_APK=AppGuard-child-$VERSION.apk" >> "$GITHUB_ENV"
+          echo "PARENT_APK=AppGuard-parent-$VERSION.apk" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: appguard-apk
-          path: ${{ env.APK }}
+          name: appguard-apks
+          path: appguard/AppGuard-*.apk
 
       # GitHub Release assets are served from github.com's own CDN, which is
       # reachable from more places than Actions artifact storage.
@@ -50,8 +51,8 @@ jobs:
         run: |
           gh release delete appguard-latest --yes --repo "$GITHUB_REPOSITORY" || true
           git push origin :refs/tags/appguard-latest || true
-          gh release create appguard-latest "$APK_NAME" \
+          gh release create appguard-latest "$CHILD_APK" "$PARENT_APK" \
             --repo "$GITHUB_REPOSITORY" \
             --title "AppGuard (latest build)" \
-            --notes "AppGuard release APK, signed with the repository's release key. Built from commit ${{ github.sha }}. Install on the device to be controlled, then follow appguard/README.md." \
+            --notes "AppGuard APKs, signed with the repository's release key. Built from commit ${{ github.sha }}. Install the parent APK on the parent's phone and the child APK on each tablet, then follow appguard/README.md." \
             --target "${{ github.sha }}"

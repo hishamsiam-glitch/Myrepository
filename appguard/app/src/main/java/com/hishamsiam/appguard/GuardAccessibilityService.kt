@@ -5,15 +5,16 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 
 /**
- * Watches what is on screen. Any app or website that is not allowed by
- * [Policy] gets covered by [BlockedActivity]. The service also hosts the
- * timers that expire approvals and poll the mailbox while it is running.
+ * Child tablets only. Watches what is on screen, counts usage, and covers any
+ * app or website the rules do not allow with [BlockedActivity]. Also hosts the
+ * timer that re-checks limits and runs a mailbox sync every few minutes.
  */
 class GuardAccessibilityService : AccessibilityService() {
 
@@ -21,16 +22,21 @@ class GuardAccessibilityService : AccessibilityService() {
         private const val TAG = "AppGuard.A11y"
         @Volatile var instance: GuardAccessibilityService? = null
         val isRunning: Boolean get() = instance != null
-        private const val TICK_MS = 20_000L
+        private const val TICK_MS = 15_000L
         private const val DEBOUNCE_MS = 1_500L
+        private const val SYNC_MS = 3 * 60_000L
     }
 
     private lateinit var store: Store
     private lateinit var policy: Policy
+    private lateinit var usage: Usage
     private val handler = Handler(Looper.getMainLooper())
     private var lastBlockKey: String? = null
     private var lastBlockAt = 0L
-    private var lastPollAt = 0L
+    private var lastSyncAt = 0L
+    private var lastTickAt = 0L
+    @Volatile var lastForeground: String = ""
+        private set
 
     private val tick = object : Runnable {
         override fun run() {
@@ -43,6 +49,7 @@ class GuardAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         store = Store.get(this)
         policy = Policy(this)
+        usage = Usage(this)
         instance = this
         serviceInfo = (serviceInfo ?: AccessibilityServiceInfo()).apply {
             eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
@@ -54,9 +61,10 @@ class GuardAccessibilityService : AccessibilityService() {
                 AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
             notificationTimeout = 150
         }
+        lastTickAt = System.currentTimeMillis()
         handler.removeCallbacks(tick)
         handler.postDelayed(tick, TICK_MS)
-        MailPollJob.schedule(this)
+        SyncJob.schedule(this)
         Log.i(TAG, "connected")
     }
 
@@ -70,19 +78,16 @@ class GuardAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (!::store.isInitialized) return
-        if (!store.protectionEnabled || !store.hasPin) return
         val evPkg = event.packageName?.toString() ?: return
         if (evPkg == packageName) return
-
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
-                // Event package for state changes is reliable enough for the app gate.
                 val fg = foregroundPackage() ?: evPkg
+                lastForeground = fg
                 evaluate(fg)
             }
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
             AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
-                // Only browsers need content inspection; and only when they are actually in front.
                 if (!Apps.isBrowser(evPkg)) return
                 val fg = foregroundPackage() ?: return
                 if (fg != evPkg) return
@@ -91,47 +96,50 @@ class GuardAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** Runs every [TICK_MS]: expire approvals and re-check the app in front even without UI events. */
+    /** Every [TICK_MS]: count usage, re-check the app in front, and sync the mailbox now and then. */
     private fun periodic() {
-        if (!store.protectionEnabled || !store.hasPin) return
-        val expired = store.pruneExpired()
-        if (expired.isNotEmpty()) {
-            MailPoller.notifyChanged(this)
-            for (a in expired) Notifier.notify(this, a.target.key.hashCode(), getString(R.string.notif_revoked, a.label), a.target.id)
+        val now = System.currentTimeMillis()
+        val elapsed = ((now - lastTickAt) / 1000).toInt().coerceIn(0, 60)
+        lastTickAt = now
+        val screenOn = (getSystemService(POWER_SERVICE) as PowerManager).isInteractive
+        val fg = foregroundPackage()
+        if (fg != null) lastForeground = fg
+        if (screenOn && fg != null && fg != packageName && elapsed > 0) {
+            usage.add(fg, elapsed)
+            evaluate(fg)
         }
-        foregroundPackage()?.let { if (it != packageName) evaluate(it) }
-
-        // Adaptive mailbox polling: every minute while a request is waiting, else the configured interval.
-        val pending = store.pendingRequests()
-        val recentPending = pending.any { System.currentTimeMillis() - it.createdAt < 45 * 60_000L }
-        val interval = if (recentPending) 60_000L else store.pollMinutes * 60_000L
-        if (store.mailConfig.isConfigured && System.currentTimeMillis() - lastPollAt >= interval) {
-            lastPollAt = System.currentTimeMillis()
-            MailPoller.pollNow(this)
+        if (store.mailConfig.isConfigured && now - lastSyncAt >= SYNC_MS) {
+            lastSyncAt = now
+            Sync.syncNow(this)
         }
     }
 
     private fun evaluate(pkg: String) {
         if (pkg == packageName) return
         if (Apps.isBrowser(pkg)) {
-            if (!store.browsersAllowed && !policy.isAppAllowed(pkg)) { block(Target.app(pkg), pkg); return }
+            val appDecision = policy.evaluateApp(pkg)
+            if (!appDecision.allowed) { block(Target.app(pkg), pkg, appDecision); return }
             val host = currentBrowserHost(pkg) ?: return
-            if (!policy.isHostAllowed(host)) block(Target.web(host), pkg)
+            val d = policy.evaluateHost(host)
+            if (!d.allowed) block(Target.web(host), pkg, d)
             return
         }
-        if (!policy.isAppAllowed(pkg)) block(Target.app(pkg), pkg)
+        val d = policy.evaluateApp(pkg)
+        if (!d.allowed) block(Target.app(pkg), pkg, d)
     }
 
-    private fun block(target: Target, sourcePkg: String) {
+    private fun block(target: Target, sourcePkg: String, d: Decision) {
         val now = System.currentTimeMillis()
         if (target.key == lastBlockKey && now - lastBlockAt < DEBOUNCE_MS) return
         lastBlockKey = target.key
         lastBlockAt = now
-        Log.i(TAG, "blocking ${target.key}")
+        Log.i(TAG, "blocking ${target.key}: ${d.reason}")
         val i = Intent(this, BlockedActivity::class.java)
             .putExtra(BlockedActivity.EXTRA_KIND, target.kind.name)
             .putExtra(BlockedActivity.EXTRA_ID, target.id)
             .putExtra(BlockedActivity.EXTRA_SOURCE_PKG, sourcePkg)
+            .putExtra(BlockedActivity.EXTRA_REASON, d.reason)
+            .putExtra(BlockedActivity.EXTRA_DETAIL, d.detail)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
         try { startActivity(i) } catch (e: Exception) { Log.w(TAG, "cannot start block screen", e) }
     }
@@ -162,11 +170,9 @@ class GuardAccessibilityService : AccessibilityService() {
                 val nodes = root.findAccessibilityNodeInfosByViewId(id) ?: continue
                 for (n in nodes) {
                     val text = n.text?.toString() ?: n.contentDescription?.toString() ?: continue
-                    val host = hostOf(text)
-                    if (host != null) return host
+                    hostOf(text)?.let { return it }
                 }
             }
-            // Unknown layout: look for an editable field that holds a URL.
             return findUrlField(root, 0)
         } catch (_: Exception) {
             return null
@@ -193,7 +199,5 @@ class GuardAccessibilityService : AccessibilityService() {
         return if (Domains.looksLikeHost(host)) host else null
     }
 
-    /** Used by the block screen's "Go back" button to leave the blocked page inside the browser. */
     fun goBack() { performGlobalAction(GLOBAL_ACTION_BACK) }
-    fun goHome() { performGlobalAction(GLOBAL_ACTION_HOME) }
 }

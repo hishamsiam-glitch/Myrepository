@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:text="@string/dev_name" />
+            <EditText android:id="@+id/etName" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPersonName|textCapWords" />
+            <TextView style="@style/Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dev_mode" />
+            <Spinner android:id="@+id/spMode" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Switch android:id="@+id/swBlockSettings" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/dev_block_settings" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/CardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/screen_time" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/text_secondary" android:text="@string/screen_time_hint" />
+            <TextView android:id="@+id/tvScreenWindows" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="15sp" android:textColor="@color/text_primary" />
+            <Button android:id="@+id/btnScreenWindows" style="@style/FlatButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/edit_windows" />
+            <TextView style="@style/Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/screen_daily" />
+            <EditText android:id="@+id/etScreenMinutes" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:hint="@string/no_limit" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/CardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/apps_and_sites" />
+            <Button android:id="@+id/btnApps" style="@style/PrimaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+            <Button android:id="@+id/btnSites" style="@style/PrimaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView style="@style/Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/sites_mode" />
+            <Spinner android:id="@+id/spSitesMode" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Switch android:id="@+id/swBrowsers" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/s_browsers_allowed" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/CardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/grants_title" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/text_secondary" android:text="@string/grants_hint" />
+            <LinearLayout android:id="@+id/grantsList" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical" />
+            <Button android:id="@+id/btnAddGrant" style="@style/FlatButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/add_grant" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/CardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/usage_title" />
+            <TextView android:id="@+id/tvUsage" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textSize="14sp" android:textColor="@color/text_primary" />
+        </LinearLayout>
+
+        <Button android:id="@+id/btnSave" style="@style/PrimaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/save_send" />
+        <Button android:id="@+id/btnCopy" style="@style/FlatButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/copy_from" />
+        <Button android:id="@+id/btnRemoveDevice" style="@style/FlatButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/remove_device" android:textColor="@color/danger" />
+    </LinearLayout>
+</ScrollView>

@@ -21,7 +21,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -37,16 +37,11 @@
             android:taskAffinity="com.hishamsiam.appguard.blocked"
             android:theme="@style/Theme.AppGuard.Blocked" />
 
-        <activity
-            android:name=".SettingsActivity"
-            android:exported="false"
-            android:label="@string/title_settings"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".AppPickerActivity"
-            android:exported="false"
-            android:label="@string/title_always_allowed" />
+        <activity android:name=".ChildMainActivity" android:exported="false" android:launchMode="singleTop" />
+        <activity android:name=".ParentMainActivity" android:exported="false" android:launchMode="singleTop" />
+        <activity android:name=".MailboxSetupActivity" android:exported="false" android:label="@string/s_mail" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".DeviceRulesActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".RuleListActivity" android:exported="false" />
 
         <service
             android:name=".GuardAccessibilityService"
@@ -62,7 +57,7 @@
         </service>
 
         <service
-            android:name=".MailPollJob"
+            android:name=".SyncJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 

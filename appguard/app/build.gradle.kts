@@ -20,8 +20,17 @@ android {
         applicationId = "com.hishamsiam.appguard"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
+    }
+
+    // One code base, two APKs: "child" (installed on the kids' tablets, has the
+    // accessibility service that enforces rules) and "parent" (the master copy
+    // on the parent's phone; no accessibility service, so Play Protect allows it).
+    flavorDimensions += "role"
+    productFlavors {
+        create("child") { dimension = "role" }
+        create("parent") { dimension = "role" }
     }
 
     signingConfigs {
